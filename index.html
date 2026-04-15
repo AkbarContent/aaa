@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SakuKu Pro - Blue Gradient Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        /* Glassmorphism Effect */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .input-dark {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-dark:focus {
+            border-color: #6366f1;
+            background: rgba(15, 23, 42, 0.9);
+            outline: none;
+        }
+
+        .survival-mode {
+            background: linear-gradient(135deg, #450a0a 0%, #000000 100%) !important;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="pb-12" id="mainBody">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-card border-b border-white/5 px-6 py-4 mb-8">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-indigo-600 p-2 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-white">SakuKu <span class="text-indigo-400">Pro</span></span>
+            </div>
+            <button onclick="resetApp()" class="text-[10px] font-bold text-slate-400 hover:text-red-400 uppercase tracking-widest px-4 py-2 border border-white/10 rounded-full transition-colors">Reset Data</button>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Kolom Kiri: Input -->
+        <aside class="lg:col-span-4 space-y-6">
+            <!-- Setup Anggaran -->
+            <div class="glass-card p-6 rounded-[2rem]">
+                <h3 class="text-lg font-bold mb-5 flex items-center gap-2 text-white"><span>⚡</span> Setup Awal</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Total Kiriman (Rp)</label>
+                        <input type="text" id="initAmount" placeholder="0" oninput="formatCurrencyInput(this)" class="w-full px-5 py-4 input-dark rounded-2xl text-xl font-bold">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Sisa Hari</label>
+                            <input type="number" id="initDays" placeholder="30" class="w-full px-5 py-4 input-dark rounded-2xl font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2 tracking-widest">Tabungan (%)</label>
+                            <input type="number" id="savePercent" value="20" class="w-full px-5 py-4 input-dark rounded-2xl font-bold">
+                        </div>
+                    </div>
+                    <button onclick="initApp()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-4 rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-95">Aktifkan SakuKu</button>
+                </div>
+            </div>
+
+            <!-- Tracker Input -->
+            <div id="trackerBox" class="hidden glass-card p-6 rounded-[2rem]">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-white"><span>✍️</span> Catat Pengeluaran</h3>
+                <div class="space-y-4">
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">Rp</span>
+                        <input type="text" id="spendAmount" placeholder="0" oninput="formatCurrencyInput(this)" class="w-full pl-12 pr-4 py-4 input-dark rounded-2xl text-lg font-semibold">
+                    </div>
+                    <input type="text" id="spendDesc" placeholder="Keterangan (makan, bensin...)" class="w-full px-4 py-4 input-dark rounded-2xl">
+                    <button onclick="addExpense()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-emerald-500/10 transition-all">Simpan Transaksi</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Kolom Kanan: Dashboard -->
+        <section class="lg:col-span-8 space-y-6">
+            
+            <div id="dashboard" class="hidden space-y-6">
+                
+                <!-- Warning System -->
+                <div id="warningBanner" class="hidden rounded-3xl p-5 flex items-center gap-4 transition-all duration-500 overflow-hidden">
+                    <div id="warningIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-inner bg-black/20">⚠️</div>
+                    <div class="flex-1">
+                        <h4 id="warningTitle" class="font-black text-sm uppercase tracking-tight">Waspada Dompet Menipis!</h4>
+                        <p id="warningMessage" class="text-xs font-medium opacity-90">Pengeluaranmu hari ini hampir mencapai batas maksimal.</p>
+                    </div>
+                    <div id="warningAction" class="text-[10px] font-black border border-current px-3 py-1.5 rounded-full uppercase tracking-widest">Saran: Puasa</div>
+                </div>
+
+                <!-- Main Balance Card -->
+                <div id="mainHighlight" class="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-500/10 border border-white/10">
+                    <div class="relative z-10">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="text-indigo-100/70 font-medium mb-1 uppercase tracking-widest text-[10px] font-bold">Jatah Harian (Maks)</h4>
+                                <div id="dailyLimit" class="text-5xl md:text-6xl font-black mb-1 tracking-tight">Rp 0</div>
+                                <div id="todayRemaining" class="text-xs font-bold text-indigo-200 bg-black/20 inline-block px-3 py-1 rounded-lg">Sisa jatah hari ini: Rp 0</div>
+                            </div>
+                            <div class="bg-white/10 px-4 py-2 rounded-full backdrop-blur-md text-[10px] font-black uppercase tracking-widest border border-white/5">SISA HARI: <span id="daysRemaining">0</span></div>
+                        </div>
+                        
+                        <!-- Progress Bar Hari Ini -->
+                        <div class="mt-6">
+                            <div class="flex justify-between text-[10px] font-bold uppercase mb-2">
+                                <span class="text-indigo-100/70">Pemakaian Hari Ini</span>
+                                <span id="todayUsagePercent">0%</span>
+                            </div>
+                            <div class="w-full bg-black/30 h-3 rounded-full overflow-hidden">
+                                <div id="todayProgressBar" class="bg-white h-full progress-bar shadow-[0_0_10px_rgba(255,255,255,0.5)]" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-8 pt-6 border-t border-white/10">
+                            <div>
+                                <p class="text-indigo-200 text-[9px] uppercase font-black tracking-wider opacity-60">Saldo Total</p>
+                                <p id="safeBalance" class="text-lg font-bold">Rp 0</p>
+                            </div>
+                            <div>
+                                <p class="text-indigo-200 text-[9px] uppercase font-black tracking-wider opacity-60">Tabungan Aman</p>
+                                <p id="savingsPool" class="text-lg font-bold text-emerald-400">Rp 0</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-indigo-200 text-[9px] uppercase font-black tracking-wider opacity-60">Status</p>
+                                <p id="statusText" class="text-lg font-bold">Normal</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+                </div>
+
+                <!-- History -->
+                <div class="glass-card p-8 rounded-[2.5rem]">
+                    <h3 class="text-lg font-bold mb-6 flex items-center gap-2 text-white">🕒 Riwayat Hari Ini</h3>
+                    <div id="logList" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="glass-card p-20 rounded-[2.5rem] border-2 border-dashed border-white/10 text-center flex flex-col items-center justify-center">
+                <div class="w-20 h-20 bg-indigo-500/10 rounded-full flex items-center justify-center mb-6 text-4xl">
+                    💎
+                </div>
+                <h3 class="text-2xl font-extrabold text-white mb-2">Ayo Atur Uangmu!</h3>
+                <p class="text-slate-400 max-w-sm mb-8 text-sm leading-relaxed">Kelola kiriman bulanan dengan tema Blue Gradient yang mewah.</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        let appData = {
+            totalAmount: 0,
+            daysRemaining: 30,
+            savePercent: 20,
+            savings: 0,
+            currentBalance: 0,
+            history: [],
+            isInit: false
+        };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('sakuku_gradient_v1');
+            if(saved) {
+                appData = JSON.parse(saved);
+                if(appData.isInit) {
+                    document.getElementById('emptyState').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                    document.getElementById('trackerBox').classList.remove('hidden');
+                    updateUI();
+                }
+            }
+        };
+
+        function formatCurrencyInput(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            input.value = value !== "" ? new Intl.NumberFormat('id-ID').format(value) : "";
+        }
+
+        function cleanNumber(val) { return parseFloat(val.toString().replace(/\./g, '')) || 0; }
+        function formatIDR(val) { return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val); }
+
+        function initApp() {
+            const amount = cleanNumber(document.getElementById('initAmount').value);
+            const days = parseInt(document.getElementById('initDays').value);
+            const pct = parseInt(document.getElementById('savePercent').value);
+
+            if(!amount || !days) return;
+
+            const savings = amount * (pct / 100);
+            appData = {
+                totalAmount: amount,
+                daysRemaining: days,
+                savePercent: pct,
+                savings: savings,
+                currentBalance: amount - savings,
+                history: [],
+                isInit: true
+            };
+
+            save();
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            document.getElementById('trackerBox').classList.remove('hidden');
+            updateUI();
+        }
+
+        function addExpense() {
+            const amount = cleanNumber(document.getElementById('spendAmount').value);
+            const desc = document.getElementById('spendDesc').value || "Jajan";
+
+            if(!amount || amount <= 0) return;
+
+            appData.currentBalance -= amount;
+            appData.history.unshift({
+                id: Date.now(),
+                amount: amount,
+                desc: desc,
+                date: new Date().toLocaleDateString('id-ID'),
+                time: new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})
+            });
+
+            document.getElementById('spendAmount').value = '';
+            document.getElementById('spendDesc').value = '';
+            save();
+            updateUI();
+        }
+
+        function updateUI() {
+            // Jatah Harian Maksimal (Saldo / Sisa Hari)
+            const dailyLimit = Math.floor(appData.currentBalance / appData.daysRemaining);
+            
+            const todayStr = new Date().toLocaleDateString('id-ID');
+            const todaySpend = appData.history
+                .filter(i => i.date === todayStr)
+                .reduce((a, b) => a + b.amount, 0);
+
+            // Sisa uang yang boleh dipakai hari ini
+            const sisaHariIni = dailyLimit - todaySpend;
+
+            document.getElementById('dailyLimit').innerText = formatIDR(dailyLimit);
+            document.getElementById('todayRemaining').innerText = `Sisa jatah hari ini: ${formatIDR(sisaHariIni)}`;
+            document.getElementById('safeBalance').innerText = formatIDR(appData.currentBalance);
+            document.getElementById('savingsPool').innerText = formatIDR(appData.savings);
+            document.getElementById('daysRemaining').innerText = appData.daysRemaining;
+
+            const usagePct = Math.min(100, Math.round((todaySpend / dailyLimit) * 100)) || 0;
+            document.getElementById('todayUsagePercent').innerText = usagePct + '%';
+            document.getElementById('todayProgressBar').style.width = usagePct + '%';
+
+            // Warning Logic
+            const banner = document.getElementById('warningBanner');
+            banner.classList.remove('hidden', 'bg-amber-500/20', 'text-amber-200', 'bg-red-500/20', 'text-red-200', 'animate-shake', 'border', 'border-amber-500/30', 'border-red-500/30');
+
+            if(usagePct >= 100) {
+                banner.classList.remove('hidden');
+                banner.classList.add('bg-red-500/20', 'text-red-200', 'animate-shake', 'border', 'border-red-500/30');
+                document.getElementById('warningIcon').innerText = '💀';
+                document.getElementById('warningTitle').innerText = 'DOMPET KRITIS!';
+                document.getElementById('warningAction').innerText = 'Aksi: Masak Mie';
+            } else if(usagePct >= 70) {
+                banner.classList.remove('hidden');
+                banner.classList.add('bg-amber-500/20', 'text-amber-200', 'border', 'border-amber-500/30');
+                document.getElementById('warningIcon').innerText = '⚠️';
+                document.getElementById('warningTitle').innerText = 'WASPADA MENIPIS';
+                document.getElementById('warningAction').innerText = 'Aksi: Hemat';
+            }
+
+            // Status Text
+            const st = document.getElementById('statusText');
+            if(sisaHariIni < 0) {
+                document.getElementById('mainBody').classList.add('survival-mode');
+                st.innerText = "Over Limit!";
+                st.className = "text-lg font-bold text-red-400";
+            } else {
+                document.getElementById('mainBody').classList.remove('survival-mode');
+                st.innerText = "Aman";
+                st.className = "text-lg font-bold text-emerald-400";
+            }
+
+            // Log
+            const list = document.getElementById('logList');
+            const todayItems = appData.history.filter(i => i.date === todayStr);
+            list.innerHTML = todayItems.length ? todayItems.map(item => `
+                <div class="flex justify-between items-center p-4 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/10 transition-all">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl">💰</span>
+                        <div>
+                            <p class="font-bold text-sm text-white">${item.desc}</p>
+                            <p class="text-[10px] text-slate-500 font-bold">${item.time}</p>
+                        </div>
+                    </div>
+                    <p class="font-black text-red-400 text-sm">-${formatIDR(item.amount)}</p>
+                </div>
+            `).join('') : '<p class="text-center text-slate-500 text-xs py-4">Belum ada pengeluaran hari ini.</p>';
+        }
+
+        function save() { localStorage.setItem('sakuku_gradient_v1', JSON.stringify(appData)); }
+        function resetApp() { if(confirm("Hapus semua data?")) { localStorage.clear(); location.reload(); } }
+    </script>
+</body>
+</html>
